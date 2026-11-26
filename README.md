@@ -5,6 +5,15 @@ repository on the configured account, writes a starter `README.md` and
 `.gitignore` when the project has none, commits everything, and pushes. The
 account token is stored on a Settings page of its own.
 
+## 中文简介
+
+在 DeepSeek Harness 的工作区行「⋯」菜单里点 **新建 GitHub 仓库**，就会在工作区所用账号下建仓、给缺说明的项目补 `README.md` 与 `.gitignore`、提交全部改动并推送。
+
+- **账号**：`设置 → GitHub` 页保存 token（只存本机凭据库）；没有配置时插件会自动读取本机已登录的 Git 凭据（Git Credential Manager / `gh` / `~/.git-credentials`）。
+- **代理**：默认沿用 `git config http.proxy` 或 `HTTPS_PROXY`，也可在同一页填写；成功摘要与报错都会写明实际使用的代理。
+- **安全**：`.env`、`*.pem`、`id_rsa`、`.npmrc` 这类文件默认拒绝提交；已有 `origin` 指向别的仓库时直接报错，不改写。
+- **安装**：把本目录作为本地 bundle 安装到 DSH profile（见下方 Development）。
+
 ## Use it
 
 Open the Workspace row's `…` menu in the sidebar and choose **New GitHub
@@ -77,6 +86,10 @@ finds one without configuration, in this order:
 2. `HTTPS_PROXY`, `ALL_PROXY`, or `HTTP_PROXY` in the environment.
 3. Whatever `git config http.proxy` already holds — the same proxy your own
    `git push` uses, which is usually the one that works.
+
+`topics` (a comma-separated string or an array) labels the repository — sent with
+creation and pushed as a `PUT /repos/{owner}/{repo}/topics` when the repository
+already exists.
 
 `proxy: "direct"` forces a direct connection, and `proxyAuto: false` stops the
 last two steps. Both the REST calls (repository creation, account lookup) and the

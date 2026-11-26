@@ -28,6 +28,8 @@
 #               `proxy: "direct"` forces a direct connection.
 #   proxyAuto   Set false to ignore the environment and git configuration when
 #               `proxy` is unset. Default true.
+#   topics      Repository topics, comma-separated. Sent with creation and
+#               applied to an existing repository as well.
 #   allowSensitive  Publish even when a file looks like a credential
 #               (.env, *.pem, *.key, id_rsa, …) or when node_modules would be
 #               committed. Default false: such a publish is refused instead.

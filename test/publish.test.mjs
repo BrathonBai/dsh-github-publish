@@ -89,7 +89,37 @@ try {
 
   createMode = 'exists'
   const third = await publishProject({ directory: projectDir, config, env: {} })
-  report('existing repository is reused', third.created === false)
+    report('existing repository is reused', third.created === false)
+
+  // Topics make a public plugin findable; they ride along with creation and are
+  // pushed onto an already existing repository.
+  const topicDir = path.join(root, 'topic-project')
+  await fs.mkdir(topicDir, { recursive: true })
+  await fs.mkdir(path.join(remoteRoot, 'tester'), { recursive: true })
+  await run('git', ['init', '--bare', path.join(remoteRoot, 'tester', 'topic-project.git')], { encoding: 'utf8' })
+  await fs.writeFile(path.join(topicDir, 'index.js'), 'export const topic = 1\n', 'utf8')
+  await fs.writeFile(path.join(topicDir, 'package.json'), JSON.stringify({ name: 'topic-project', description: '标签测试' }), 'utf8')
+  const withTopics = await publishProject({
+    directory: topicDir,
+    config: { ...config, repoName: 'topic-project', topics: 'Dsh-Plugin, github' },
+    env: {},
+  })
+  const bodyOf = (entry) => { try { return JSON.parse(entry?.body ?? '') } catch { return undefined } }
+  const topicCreation = requests.filter(entry => entry.route === '/user/repos' && bodyOf(entry)?.name === 'topic-project').pop()
+  report('topics are normalised and sent with the creation body',
+    JSON.stringify(bodyOf(topicCreation)?.topics) === '["dsh-plugin","github"]',
+    JSON.stringify(bodyOf(topicCreation)?.topics))
+  createMode = 'exists'
+  const reusedTopics = await publishProject({
+    directory: topicDir,
+    config: { ...config, repoName: 'topic-project', topics: 'dsh-plugin,deepseek-harness' },
+    env: {},
+  })
+  const topicUpdate = requests.filter(entry => entry.route === '/repos/tester/topic-project/topics').pop()
+  report('an existing repository receives the topic update',
+    topicUpdate?.method === 'PUT' && JSON.stringify(bodyOf(topicUpdate)?.names) === '["dsh-plugin","deepseek-harness"]',
+    topicUpdate?.method + ' ' + topicUpdate?.route + ' ' + JSON.stringify(bodyOf(topicUpdate)))
+  report('the summary mentions the topic update', reusedTopics.text.includes('已设置仓库标签'), reusedTopics.text)
 
   failNextCreate = 401
   let unauthorized = ''

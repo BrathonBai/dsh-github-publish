@@ -85,6 +85,7 @@ export function resolveSettings(raw, env = process.env) {
     autoDiscover: config.autoDiscover !== false,
     proxy: text(config.proxy),
     proxyAuto: config.proxyAuto !== false,
+    topics: normalizeTopics(config.topics),
     commitMessage: text(config.commitMessage),
     description: text(config.description),
   }
@@ -587,6 +588,23 @@ function apiMessage(payload) {
 }
 
 /**
+ * Normalise repository topics into the shape GitHub accepts.
+ * @param {unknown} value - array of strings, or one comma-separated string.
+ * @returns {string[]} lowercase topics, at most 20 of at most 50 characters.
+ */
+export function normalizeTopics(value) {
+  const raw = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : []
+  const topics = []
+  for (const entry of raw) {
+    const topic = String(entry ?? '').trim().toLowerCase().replace(/[^a-z0-9-]+/gu, '-').replace(/^-+|-+$/gu, '')
+    if (topic.length === 0 || topic.length > 50) continue
+    if (!topics.includes(topic)) topics.push(topic)
+    if (topics.length === 20) break
+  }
+  return topics
+}
+
+/**
  * Create the repository, or accept an existing empty one under the same owner.
  * @param {object} settings - resolved settings.
  * @param {string} token - access token.
@@ -594,10 +612,11 @@ function apiMessage(payload) {
  * @param {string} owner - target owner.
  * @param {string} repoName - repository name.
  * @param {string} description - repository description.
- * @returns {Promise<{ created: boolean, htmlUrl: string, fullName: string }>} the repository facts.
+ * @returns {Promise<{ created: boolean, htmlUrl: string, fullName: string, topicsApplied: boolean }>} the repository facts.
  */
 async function ensureRepository(settings, token, login, owner, repoName, description) {
   const organisation = owner.toLowerCase() !== login.toLowerCase()
+  const topics = normalizeTopics(settings.topics)
   const body = {
     name: repoName,
     description,
@@ -606,6 +625,7 @@ async function ensureRepository(settings, token, login, owner, repoName, descrip
     has_issues: true,
     has_projects: false,
     has_wiki: false,
+    ...(topics.length === 0 ? {} : { topics }),
   }
   const response = await github(settings, token, organisation
     ? `/orgs/${encodeURIComponent(owner)}/repos`
@@ -619,6 +639,7 @@ async function ensureRepository(settings, token, login, owner, repoName, descrip
       htmlUrl: typeof response.payload?.html_url === 'string'
         ? response.payload.html_url
         : `${settings.webBase}/${fullName}`,
+      topicsApplied: topics.length > 0,
     }
   }
 
@@ -641,12 +662,22 @@ async function ensureRepository(settings, token, login, owner, repoName, descrip
   if (existing.status !== 200) {
     throw new PublishError(`仓库 ${fullName} 已存在，但无法读取其信息（HTTP ${existing.status}）：${apiMessage(existing.payload)}`)
   }
+  // An existing repository keeps its own topics unless this run names some.
+  let topicsApplied = false
+  if (topics.length > 0) {
+    const applied = await github(settings, token, `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repoName)}/topics`, {
+      method: 'PUT',
+      body: { names: topics },
+    })
+    topicsApplied = applied.status === 200
+  }
   return {
     created: false,
     fullName,
     htmlUrl: typeof existing.payload?.html_url === 'string'
       ? existing.payload.html_url
       : `${settings.webBase}/${fullName}`,
+    topicsApplied,
   }
 }
 
@@ -1010,6 +1041,7 @@ export async function publishProject(options) {
     `分支 ${currentBranch}`,
     stagedCount > 0 ? `提交 ${stagedCount} 个文件` : '无新变更',
     ...notes,
+    ...(repository.topicsApplied ? ['已设置仓库标签'] : []),
     ...(proxy === undefined ? [] : [`代理 ${proxy.url}`]),
   ]
   const text = [`已发布：${repository.htmlUrl}`, facts.join(' · ')].join('\n')
