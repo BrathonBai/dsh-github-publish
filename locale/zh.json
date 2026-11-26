@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GitHub 发布",
+    "description": "在「设置 → GitHub」页里保存 GitHub 账号的 token，然后在工作区行的「⋯」菜单里一键把项目发布到 GitHub。菜单里点「新建 GitHub 仓库」后，到该账号下新建仓库、为缺少说明的项目生成 README.md 与 .gitignore、提交全部文件并推送。设置页把 token 存进本机凭据存储（不写配置文件、不进会话记录），浏览器允许时向 GitHub 校验并显示账号名；「清除」只对这里保存的 token 生效；未配置时插件会自动读取本机已登录的 Git 凭据（Git Credential Manager / gh CLI / .git-credentials / .netrc），校验通过后保存到这里。仓库默认私有（可配置为公开）；若发布要提交密钥类文件或未忽略的 node_modules 会被拒绝，项目已有的 origin 指向别的仓库时会直接报错而不改写。菜单动作执行的是 /publish-github 命令，因此会记录到该工作区最近更新的会话中；没有会话的工作区需要先新建会话，没有凭据存储的部署无法在设置页保存 token。"
+  }
+}

@@ -1,0 +1,40 @@
+# GitHub publisher bundle.
+#
+# The row below mounts the Host half. Override `config` here (or in the profile
+# patch with the same row id) to point at your account; a matching override
+# replaces this complete config object.
+#
+# Available keys:
+#   token       GitHub personal access token with `repo` (or fine-grained
+#               Contents: read/write + Administration: read/write) permission.
+#               Prefer the DSH_GITHUB_TOKEN / GITHUB_TOKEN / GH_TOKEN
+#               environment variable so the secret never sits in this file.
+#   owner       Account or organisation that receives the repository.
+#               Defaults to the token's own login.
+#   visibility  `private` (default) or `public`.
+#   branch      Branch name for a repository this plugin initialises. Default `main`.
+#   repoName    Fixed repository name. Defaults to package.json `name`, else the
+#               directory name, lowercased.
+#   readme      Generate README.md when the directory has none. Default true.
+#   gitignore   Generate .gitignore when the directory has none. Default true.
+#   commitMessage  Override the commit subject.
+#   autoDiscover  Adopt a GitHub credential this machine already holds when no
+#               token is configured (git credential helper, ~/.git-credentials,
+#               the gh CLI, or .netrc). Default true; the token is verified with
+#               GitHub and then saved in the local credential store.
+#   proxy       HTTP(S) proxy for GitHub traffic, for example
+#               `http://127.0.0.1:8080`. Default (unset) reuses HTTPS_PROXY /
+#               ALL_PROXY, then whatever `git config http.proxy` already holds.
+#               `proxy: "direct"` forces a direct connection.
+#   proxyAuto   Set false to ignore the environment and git configuration when
+#               `proxy` is unset. Default true.
+#   allowSensitive  Publish even when a file looks like a credential
+#               (.env, *.pem, *.key, id_rsa, …) or when node_modules would be
+#               committed. Default false: such a publish is refused instead.
+#   userName / userEmail  Author identity for the generated commit.
+#   apiBase / webBase  GitHub Enterprise endpoints, for example
+#               `https://git.example.com/api/v3` and `https://git.example.com`.
+- insert:
+    - id: github-publish
+      name: '@local/github-publish'
+      config: {}

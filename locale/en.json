@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GitHub publisher",
+    "description": "Publishes a workspace to GitHub from the Workspace row's … menu, and keeps the account token on its own GitHub page under Settings. In the menu choose New GitHub repository to create the repository on your configured account, draft README.md and .gitignore when the project has none, commit every file, and push. The settings page saves the token in the local credential store, not in configuration or session records, and verifies it with GitHub when the browser allows; Clear removes only a token saved there, and when nothing is configured the plugin adopts a GitHub credential the machine already holds (Git Credential Manager, the gh CLI, .git-credentials, or .netrc) after verifying it. Repositories are private unless configured public; a publish that would commit a credential file or an unignored node_modules is refused, and an existing origin pointing elsewhere is reported instead of rewritten. The menu action runs the /publish-github command, so the workspace's most recently updated session records it; a workspace without a session needs one created first, and a deployment without a credential store cannot save a token on the settings page."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "name": "@local/github-publish",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Publish a workspace to a new GitHub repository from its ellipsis menu.",
+  "license": "MIT",
+  "author": "BrathonBai",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis",
+    "github",
+    "publish"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BrathonBai/dsh-github-publish.git"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "publish.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-context-menu",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

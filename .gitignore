@@ -1,0 +1,22 @@
+# Dependencies and local state a plugin bundle never ships
+node_modules/
+.pnpm-store/
+*.log
+npm-debug.log*
+
+# Credentials and machine-local configuration
+.env
+.env.*
+!.env.example
+.credentials.yaml
+*.pem
+*.key
+.netrc
+.npmrc
+
+# Editor and OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
